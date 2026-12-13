@@ -2,6 +2,7 @@ import os
 
 from dotenv import load_dotenv
 from openai import OpenAI
+from tools import TOOLS_SCHEMA
 
 load_dotenv()
 
@@ -18,53 +19,12 @@ SYSTEM_PROMPT = """
     Your current working directory is: {os.getcwd()}
 """
 
-BASH_TOOL = {
-    "type": "function",
-    "function": {
-        "name": "bash",
-        "description": "Run a shell command and return the output.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "command": {"type": "string", "description": "The command to execute."}
-            },
-            "required": ["command"]
-            },
-    },
-}
 
-READ_FILE_TOOL = {
-    "type": "function",
-    "function": {
-        "name": "read_file",
-        "description": "Read a file and return the content.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "path": {"type": "string", "description": "The path to the file."}
-            },
-            "required": ["path"]
-        },
-    },
-}
-
-
-def bash(command):
-    output = subprocess.run(command, shell=True, capture_output=True, text=True)
-    return output.stdout + output.stderr
-
-def read_file(path):
-    with open(path) as f:
-        return f.read()
-
-def call_llm(message):
+def call_llm(message, tools=None):
     response = llm.chat.completions.create(
         model="gemma4",
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_input}
-        ],
-        tools=[BASH_TOOL, READ_FILE_TOOL]
+        messages=message,
+        tools=tools or TOOLS_SCHEMA
     )
 
 

@@ -1,11 +1,13 @@
 from email import message
-from llm import SYSTEM_PROMPT, read_file, bash, call_llm, user_input
+from llm import SYSTEM_PROMPT, call_llm
+from tools import TOOLS
+from ui import ui
 
-user_input = input("Enter your prompt:")
+ui.banner()
 
 messages = [
     {"role": "system", "content": SYSTEM_PROMPT},
-    {"role": "user", "content": user_input}
+    # {"role": "user", "content": user_input}
 ]
 
 
@@ -23,10 +25,7 @@ while True:
     tool_call = message.tool_calls[0]
     function_name = tool_call.function.name
     function_arguments = json.loads(tool_call.function.arguments)
-    if function_name == "bash":
-        result =bash(**function_arguments)
-    elif function_name == "read_file":
-        result =read_file(**function_arguments)
+    result = TOOLS[function_name](**function_arguments)
 
     print("Result: ", result)
 
